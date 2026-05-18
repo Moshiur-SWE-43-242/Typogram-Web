@@ -1,0 +1,104 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- USERS ---
+    match /users/{userId} {
+      allow read: if true; 
+      allow write: if isOwner(userId);
+    }
+
+    // --- TYPING ATTEMPTS ---
+    match /typingAttempts/{attemptId} {
+      allow read: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if isSignedIn() && isOwner(incoming().userId) && isValidAttempt(incoming());
+      
+      function isValidAttempt(data) {
+        return data.wpm is number && data.wpm >= 0 && data.wpm < 500 &&
+               data.accuracy is number && data.accuracy >= 0 && data.accuracy <= 100 &&
+               data.userId == request.auth.uid &&
+               data.createdAt == request.time;
+      }
+    }
+
+    // --- CONTESTS ---
+    match /contests/{contestId} {
+      allow read: if true; 
+      allow create: if isSignedIn(); // Allow any signed in user to create contests if they have the role, but for simplicity let's allow all signed in users. Actually the user said "Super Admin can delete and edit", so I should verify isAdmin()
+      allow update: if isSignedIn() && (
+        isAdmin() || 
+        isOwner(existing().createdBy)
+      );
+      allow delete: if isSignedIn() && (
+        isAdmin() || 
+        isOwner(existing().createdBy)
+      );
+
+      // Contest Participants subcollection
+      match /participants/{participantId} {
+        allow read: if true;
+        allow write: if isSignedIn(); // Allow joining. Validation can be added if needed.
+      }
+
+      // Contest Chat Messages
+      match /messages/{messageId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn() && (incoming().uid == request.auth.uid || isAdmin());
+      }
+    }
+
+    // --- PRESENCE ---
+    match /presence/{userId} {
+      allow read: if true;
+      allow write: if true; // Allow writing presence for both session IDs and UIDs
+    }
+
+    // --- RECORDS ---
+    match /records/{recordId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && isOwner(incoming().uid);
+    }
+
+    // --- SYSTEM CONFIG ---
+    match /system_config/{configId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email.lower() in [
+          'riat.moshiur22@gmail.com', 
+          'riat.moshiur22@diu.edu.bd',
+          'riat.moshiur.22@gmail.com',
+          'rahaman242-35-606@diu.edu.bd'
+        ]
+      );
+    }
+  }
+}

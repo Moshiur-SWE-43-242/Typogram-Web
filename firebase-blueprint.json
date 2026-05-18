@@ -1,0 +1,164 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile and stats",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "email": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "highestWpm": { "type": "number" },
+            "averageWpm": { "type": "number" },
+            "averageAccuracy": { "type": "number" },
+            "totalTests": { "type": "number" },
+            "totalXP": { "type": "number" },
+            "level": { "type": "number" },
+            "coins": { "type": "number" }
+          }
+        },
+        "badges": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "TypingAttempt": {
+      "title": "Typing Attempt",
+      "description": "A single typing test attempt result",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "wpm": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "duration": { "type": "number" },
+        "mode": { "type": "string", "enum": ["practice", "contest"] },
+        "contestId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "wpm", "accuracy", "createdAt"]
+    },
+    "Contest": {
+      "title": "Contest",
+      "description": "Typing contest details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "startTime": { "type": "string", "format": "date-time" },
+        "endTime": { "type": "string", "format": "date-time" },
+        "duration": { "type": "number", "description": "Duration in seconds" },
+        "text": { "type": "string" },
+        "createdBy": { "type": "string" },
+        "isPublic": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["scheduled", "active", "finished"] }
+      },
+      "required": ["title", "startTime", "duration", "text"]
+    },
+    "SystemConfig": {
+      "title": "System Config",
+      "description": "Global settings and assets",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string" },
+        "developerPhotoUrl": { "type": "string" }
+      }
+    },
+    "TypingRecord": {
+      "title": "Typing Record",
+      "description": "Individual typing test records",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "wpm": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "xpGained": { "type": "number" },
+        "coinsGained": { "type": "number" },
+        "contestId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Participant": {
+      "title": "Contest Participant",
+      "description": "Real-time state of a participant in a contest",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "wpm": { "type": "number" },
+        "accuracy": { "type": "number" },
+        "progress": { "type": "number" },
+        "mistakes": { "type": "number" },
+        "backspaces": { "type": "number" },
+        "correctWords": { "type": "number" },
+        "letterCount": { "type": "number" },
+        "lastUpdate": { "type": "string", "format": "date-time" }
+      }
+    },
+    "Presence": {
+      "title": "Presence",
+      "description": "User online presence heartbeat",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "lastSeen": { "type": "string", "format": "date-time" }
+      }
+    },
+    "ChatMessage": {
+      "title": "Chat Message",
+      "description": "Messages within a contest",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "text": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "users": {
+      "schema": "User",
+      "description": "User profiles"
+    },
+    "typingAttempts": {
+      "schema": "TypingAttempt",
+      "description": "Global typing test results"
+    },
+    "contests": {
+      "schema": "Contest",
+      "description": "Available contests"
+    },
+    "system_config": {
+      "schema": "SystemConfig",
+      "description": "Global system configurations and assets"
+    },
+    "records": {
+      "schema": "TypingRecord",
+      "description": "Individual typing test records"
+    },
+    "contests/{contestId}/participants": {
+      "schema": "Participant",
+      "description": "Participants in a specific contest"
+    },
+    "contests/{contestId}/messages": {
+      "schema": "ChatMessage",
+      "description": "Contest chat messages"
+    },
+    "presence": {
+      "schema": "Presence",
+      "description": "Real-time user heartbeats"
+    }
+  }
+}
